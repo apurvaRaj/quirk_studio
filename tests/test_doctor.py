@@ -131,3 +131,22 @@ def test_cli_strict_exit_code(monkeypatch, capsys):
 @pytest.mark.parametrize("system", ["Linux", "Windows"])
 def test_wslconfig_never_required(tmp_path, system):
     assert doctor.check_wslconfig(_ctx(tmp_path, system=system, USERPROFILE=str(tmp_path))).required is False
+
+
+def test_run_times_out_instead_of_hanging():
+    import sys
+    import time
+
+    t0 = time.monotonic()
+    rc, out = doctor._run([sys.executable, "-c", "import time; time.sleep(30)"], timeout=1)
+    assert (rc, out) == (-1, b"") and time.monotonic() - t0 < 15
+
+
+def test_run_captures_stdout():
+    import sys
+
+    assert doctor._run([sys.executable, "-c", "print('hi')"]) == (0, b"hi" + __import__("os").linesep.encode())
+
+
+def test_run_missing_executable():
+    assert doctor._run(["definitely-not-a-real-tool-xyz"]) == (-1, b"")

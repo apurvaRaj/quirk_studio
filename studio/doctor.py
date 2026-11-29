@@ -58,12 +58,39 @@ class Ctx:
 # ---------------------------------------------------------------- helpers
 
 def _run(argv: list[str], timeout: float = 20) -> tuple[int, bytes]:
-    """Run a command; (returncode, stdout bytes). (-1, b"") if it cannot start."""
+    """Run a command; (returncode, stdout bytes). (-1, b"") if it cannot start or times out.
+
+    Output goes to a temporary file, not a pipe: on Windows a timed-out child that
+    left a grandchild holding the pipe (wsl.exe does this) makes
+    `subprocess.run(timeout=...)` block forever while reading.
+    """
+    import tempfile
+
+    with tempfile.TemporaryFile() as out:
+        try:
+            p = subprocess.Popen(argv, stdout=out, stderr=subprocess.DEVNULL, stdin=subprocess.DEVNULL)
+        except OSError:
+            return -1, b""
+        try:
+            rc = p.wait(timeout=timeout)
+        except subprocess.TimeoutExpired:
+            _kill_tree(p)
+            return -1, b""
+        out.seek(0)
+        return rc, out.read()
+
+
+def _kill_tree(p: subprocess.Popen) -> None:
     try:
-        cp = subprocess.run(argv, capture_output=True, timeout=timeout, stdin=subprocess.DEVNULL)
-        return cp.returncode, cp.stdout
-    except (OSError, subprocess.SubprocessError):
-        return -1, b""
+        for child in psutil.Process(p.pid).children(recursive=True):
+            child.kill()
+    except psutil.Error:
+        pass
+    p.kill()
+    try:
+        p.wait(timeout=5)
+    except subprocess.TimeoutExpired:
+        pass
 
 
 def _first_line(data: bytes) -> str:
