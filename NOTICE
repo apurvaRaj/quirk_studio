@@ -1,0 +1,11 @@
+Quirk Studio
+Copyright 2026 Apurva Raj
+
+This product will include code ported from third-party projects under the
+Apache License, Version 2.0. Each such project is attributed below, with the
+ported files listed in docs/provenance.md. Ported files keep their original
+licence header and state that they were modified.
+
+Third-party attributions:
+
+  (none yet: no Apache-2.0 code has been ported)

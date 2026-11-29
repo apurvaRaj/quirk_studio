@@ -1,0 +1,14 @@
+# Everything is stored with LF line endings, whatever core.autocrlf says.
+* text=auto eol=lf
+
+# Hashed inputs are stored byte-exact: git must never rewrite their line endings.
+*.py text eol=lf
+*.ts text eol=lf
+*.json text eol=lf
+*.md text eol=lf
+*.yaml text eol=lf
+*.yml text eol=lf
+
+# Host images and theme reference images live in Git LFS (decisions.md, ADR-0011).
+channel/host/parts/** filter=lfs diff=lfs merge=lfs -text
+channel/themes/*/refs/** filter=lfs diff=lfs merge=lfs -text

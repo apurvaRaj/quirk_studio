@@ -1,0 +1,28 @@
+[project]
+name = "quirk-studio"
+version = "0.1.0"
+description = "Idea-to-video 2D explainer workflow with a recurring host (HTML/CSS renderer)"
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = [
+    "psutil>=7.1.3",
+]
+
+[project.scripts]
+studio = "studio.cli:main"
+
+[build-system]
+requires = ["uv_build>=0.8.12,<0.9.0"]
+build-backend = "uv_build"
+
+[tool.uv.build-backend]
+module-name = "studio"
+module-root = ""
+
+[dependency-groups]
+dev = [
+    "pytest>=9.2.0",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
